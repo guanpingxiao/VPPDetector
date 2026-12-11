@@ -28,6 +28,7 @@ class ResolutionError(RuntimeError):
     #
     #  @param message Human-readable explanation of the unavailable fact
     #  @param code Machine-readable analysis boundary code
+    #  @return None
     def __init__(self, message, code="flow_analysis_failed"):
         super().__init__(message)
         self.code = code
@@ -46,6 +47,7 @@ class FactCapabilities(FrozenRecord):
     #  @param schema Value stored in the `schema` field
     #  @param call_fields Value stored in the `call_fields` field
     #  @param basis Value stored in the `basis` field
+    #  @return None
     def __init__(self, schema, call_fields, basis="structural_contract"):
         object.__setattr__(self, "schema", schema)
         object.__setattr__(self, "call_fields", call_fields)
@@ -167,6 +169,7 @@ class PCResolveAdapter:
     ## 将生产者分析器绑定到选定的源码索引。
     #
     #  @param index Source index used for definitions and imports
+    #  @return None
     def __init__(self, index):
         try:
             from pcresolve import FlowAnalyzer, FlowCall
@@ -221,6 +224,7 @@ class PCResolveAdapter:
     ## Reject supporting-source changes after a fact snapshot is registered
     ## 在登记事实快照后拒绝支持源码发生变化
     #
+    #  @return None
     def _validate_supporting_sources(self):
         if any(_flow_digest(path) != digest for path, digest in self._supporting_hashes.items()):
             raise ValueError("Source protocol content changed; create a new analysis context")
@@ -229,6 +233,7 @@ class PCResolveAdapter:
     ## 校验并登记支持事实引用的源码哈希
     #
     #  @param hashes Source-content hashes supplied by the producer
+    #  @return None
     def _register_supporting_sources(self, hashes):
         if not isinstance(hashes, dict) or any(
             not isinstance(path, str)
@@ -479,6 +484,7 @@ class PCResolveAdapter:
     ## Validate once per public query, including before a domain cache hit
     ## 每次公开查询都校验源码，包括命中领域缓存前
     #
+    #  @return None
     def validate_source(self):
         # Before reuse, validate the source set, file contents and supporting sources.
         # 复用分析事实前同时检查源码集合、文件内容和额外支持源码
@@ -495,6 +501,7 @@ class PCResolveAdapter:
     ## 校验PCResolve结果字段、模式、作用域及源码哈希
     #
     #  @param analysis PCResolve analysis result being validated or consumed
+    #  @return None
     def _validate(self, analysis):
         missing = [
             name

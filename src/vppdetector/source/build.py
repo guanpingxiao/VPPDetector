@@ -541,6 +541,7 @@ class _ImportClosure(MutableRecord):
     #  @param discovered_dependency_modules Dependency roots discovered so far
     #  @param locations Cached module source locations
     #  @param visited Source files already visited
+    #  @return None
     def __init__(
         self,
         root,
@@ -672,6 +673,7 @@ class _ImportClosure(MutableRecord):
     #  @param module Module identity for the source file
     #  @param file_path Path to the source file
     #  @param forwarded_qualnames Forwarded names grouped by module
+    #  @return None
     def queue_import_dependencies(
         self,
         tree,
@@ -715,6 +717,7 @@ class _ImportClosure(MutableRecord):
     #  @param dependency Candidate dependency source path
     #  @param file_path Source file containing the import
     #  @param forwarded_qualnames Forwarded names grouped by module
+    #  @return None
     def _queue_dependency(
         self,
         dependency,
@@ -945,6 +948,7 @@ class _SourceIndexServices(FrozenRecord):
     #  @param read_scope_facts Lexical scope fact reader
     #  @param resolve_import Relative import resolver
     #  @param resolve_star_imports Static star-import resolver
+    #  @return None
     def __init__(
         self,
         source_store,
@@ -985,6 +989,7 @@ class _IndexDeclarations(FrozenRecord):
     #  @param imports Module import aliases
     #  @param condition_nodes Conditional expressions grouped by source path
     #  @param module_bodies Module AST bodies used for star-import resolution
+    #  @return None
     def __init__(self, functions, constructors, classes, imports, condition_nodes, module_bodies):
         object.__setattr__(self, "functions", functions)
         object.__setattr__(self, "constructors", constructors)

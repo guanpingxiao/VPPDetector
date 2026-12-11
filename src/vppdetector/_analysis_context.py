@@ -46,6 +46,7 @@ class AnalysisContext(MutableRecord):
     #  @param index Source index shared by this analysis context
     #  @param adapter PCResolve adapter bound to the source index
     #  @param source_store Optional validated source store reused for source queries
+    #  @return None
     def __init__(self, index, adapter, source_store=None):
         self.index = index
         self.adapter = adapter
@@ -301,6 +302,7 @@ def prepare_context(
 #
 #  @param max_depth Maximum number of forwarding steps to analyze
 #  @exception ValueError If max_depth is not a positive integer or is a boolean
+#  @return None
 def validate_depth(max_depth):
     if isinstance(max_depth, bool) or not isinstance(max_depth, int) or max_depth < 1:
         raise ValueError("max_depth must be a positive integer")

@@ -87,6 +87,7 @@ class ParameterChange(_FrozenRecord):
     #  @param old_name Value stored in the `old_name` field
     #  @param new_name Value stored in the `new_name` field
     #  @param old_position Value stored in the `old_position` field
+    #  @return None
     def __init__(self, kind, old_name, new_name=None, old_position=None):
         object.__setattr__(self, "kind", kind)
         object.__setattr__(self, "old_name", old_name)
@@ -97,6 +98,7 @@ class ParameterChange(_FrozenRecord):
     ## Validate and normalize the parameter-change fields
     ## 校验并规范化参数变更字段
     #
+    #  @return None
     #  @exception ValueError If a parameter name or old position is invalid
     def __post_init__(self):
         object.__setattr__(self, "kind", ChangeKind(self.kind))
@@ -127,6 +129,7 @@ class SourceContext(_FrozenRecord):
     #  @param dependency_modules Value stored in the `dependency_modules` field
     #  @param target_python_version Nonnegative (major, minor, micro) tuple, or None if unknown
     #  @exception ValueError If target_python_version is neither None nor a valid version tuple
+    #  @return None
     def __init__(
         self, package_root, import_roots=_FACTORY_DEFAULT, dependency_modules=_FACTORY_DEFAULT,
         target_python_version=None,
@@ -162,6 +165,7 @@ class FunctionIdentity(_FrozenRecord):
     #  @param qualname Value stored in the `qualname` field
     #  @param file_path Value stored in the `file_path` field
     #  @param lineno Value stored in the `lineno` field
+    #  @return None
     def __init__(self, module, qualname, file_path=None, lineno=None):
         object.__setattr__(self, "module", module)
         object.__setattr__(self, "qualname", qualname)
@@ -183,6 +187,7 @@ class SourceSpan(_FrozenRecord):
     #  @param col_offset Value stored in the `col_offset` field
     #  @param end_lineno Value stored in the `end_lineno` field
     #  @param end_col_offset Value stored in the `end_col_offset` field
+    #  @return None
     def __init__(self, file_path, lineno, col_offset, end_lineno, end_col_offset):
         object.__setattr__(self, "file_path", file_path)
         object.__setattr__(self, "lineno", lineno)
@@ -193,9 +198,9 @@ class SourceSpan(_FrozenRecord):
 
 ## Trusted, call-specific runtime checkpoint; never a static lookup proof.
 #
-## The observation must come from an uncaught exception trace of the original
-## call. The entry and checker mappings contained this same primitive value,
-## and the checker lookup produced lookup_value at raise_span.
+#  The observation must come from an uncaught exception trace of the original
+#  call. The entry and checker mappings contained this same primitive value,
+#  and the checker lookup produced lookup_value at raise_span.
 #
 ## 可信的特定调用运行时检查点，不构成静态查找证明。观察须来自原调用的未捕获异常轨迹
 ## ；入口和检查器映射包含同一原始值，且检查器在 raise_span 处查找得到
@@ -251,6 +256,7 @@ class ObservedKeywordCheck(_FrozenRecord):
     #  @param exception Value stored in the `exception` field
     #  @param uncaught Value stored in the `uncaught` field
     #  @param source_hashes Value stored in the `source_hashes` field
+    #  @return None
     def __init__(
         self,
         entry,
@@ -286,10 +292,10 @@ class ObservedKeywordCheck(_FrozenRecord):
 
 ## Trusted original-call element provenance into an actual fixed method formal.
 #
-## A traced source call expanded this exact builtin mapping into the identified
-## bound method, which actually entered with the same original primitive in the
-## fixed parameter. The original invocation completed normally. This records
-## binding consumption, not a general dispatch or compatibility proof.
+#  A traced source call expanded this exact builtin mapping into the identified
+#  bound method, which actually entered with the same original primitive in the
+#  fixed parameter. The original invocation completed normally. This records
+#  binding consumption, not a general dispatch or compatibility proof.
 #
 ## 原调用元素进入实际方法固定形参的可信来源。轨迹中的源码调用将该精确内置映射展开到
 ## 指定绑定方法，并以相同原始值进入固定参数；原调用正常完成。这只记录绑定消耗，不证
@@ -348,6 +354,7 @@ class ObservedFixedBinding(_FrozenRecord):
     #  @param target_entered Value stored in the `target_entered` field
     #  @param completed_normally Value stored in the `completed_normally` field
     #  @param source_hashes Value stored in the `source_hashes` field
+    #  @return None
     def __init__(
         self,
         entry,
@@ -385,9 +392,9 @@ class ObservedFixedBinding(_FrozenRecord):
 
 ## Trusted original-call rejection by a source nonempty-dictionary guard.
 #
-## The checker received the selected original primitive in an exact builtin
-## dictionary, completed the whole guard with a true outcome and raised the
-## uncaught exception at the recorded source statement.
+#  The checker received the selected original primitive in an exact builtin
+#  dictionary, completed the whole guard with a true outcome and raised the
+#  uncaught exception at the recorded source statement.
 #
 ## 原调用被源码中的非空字典守卫拒绝的可信记录。检查器在精确内置字典中接收所选原始值
 ## ，完整守卫结果为真，并在记录的源码语句处抛出未捕获异常。
@@ -445,6 +452,7 @@ class ObservedCaptureRejection(_FrozenRecord):
     #  @param guard_completed Value stored in the `guard_completed` field
     #  @param uncaught Value stored in the `uncaught` field
     #  @param source_hashes Value stored in the `source_hashes` field
+    #  @return None
     def __init__(
         self,
         entry,
@@ -482,10 +490,10 @@ class ObservedCaptureRejection(_FrozenRecord):
 
 ## Trusted completed class construction retaining the original keyword capture.
 #
-## The original invocation used type.__call__, object.__new__ and ordinary
-## object attribute access/store. Its original constructor receiver is the
-## returned instance, whose plain state retains the same builtin capture dict
-## and selected primitive after this source assignment and normal completion.
+#  The original invocation used type.__call__, object.__new__ and ordinary
+#  object attribute access/store. Its original constructor receiver is the
+#  returned instance, whose plain state retains the same builtin capture dict
+#  and selected primitive after this source assignment and normal completion.
 #
 ## 类构造正常完成后保留原始关键字捕获的可信记录。原调用使用
 ## type.__call__、object.__new__ 和普通对象属性读写；原构造器接收
@@ -532,6 +540,7 @@ class ObservedAttributeRetention(_FrozenRecord):
     #  @param store_completed Value stored in the `store_completed` field
     #  @param completed_normally Value stored in the `completed_normally` field
     #  @param source_hashes Value stored in the `source_hashes` field
+    #  @return None
     def __init__(
         self,
         entry,
@@ -561,10 +570,10 @@ class ObservedAttributeRetention(_FrozenRecord):
 
 ## Trusted execution of a source predicate on the selected argument's carrier.
 #
-## The caller independently establishes that this original call entered entry,
-## the original element/presence reached selection in the checker's exact builtin
-## container, this predicate completed, and the entry body completed normally.
-## No runtime object graphs or argument values are accepted in this record.
+#  The caller independently establishes that this original call entered entry,
+#  the original element/presence reached selection in the checker's exact builtin
+#  container, this predicate completed, and the entry body completed normally.
+#  No runtime object graphs or argument values are accepted in this record.
 #
 ## 对所选实参的承载容器执行源码谓词的可信记录。调用方独立确认原调用进入 entry、原始元素
 ## 或存在性到达检查器精确内置容器中的选择位置、谓词执行完成且入口函数体正常完成。此记录不接受
@@ -626,6 +635,7 @@ class ObservedContainerPredicate(_FrozenRecord):
     #  @param predicate_completed Value stored in the `predicate_completed` field
     #  @param completed_normally Value stored in the `completed_normally` field
     #  @param source_hashes Value stored in the `source_hashes` field
+    #  @return None
     def __init__(
         self,
         entry,
@@ -665,9 +675,9 @@ class ObservedContainerPredicate(_FrozenRecord):
 
 ## Trusted original-call completion with the same captured primitive value.
 #
-## The actual source frame received keyword/value and returned an exact builtin
-## dict normally at return_span. This attestation alone proves no consumption;
-## a matching PCResolve retention fact is additionally required.
+#  The actual source frame received keyword/value and returned an exact builtin
+#  dict normally at return_span. This attestation alone proves no consumption;
+#  a matching PCResolve retention fact is additionally required.
 #
 ## 原调用以相同捕获原始值完成的可信记录。实际源码帧接收关键字和值，并在
 ## return_span 正常返回精确内置字典；该证明本身不证明消耗，还需要匹配的
@@ -702,6 +712,7 @@ class ObservedNormalReturn(_FrozenRecord):
     #  @param return_span Value stored in the `return_span` field
     #  @param returned_builtin_dict Value stored in the `returned_builtin_dict` field
     #  @param source_hashes Value stored in the `source_hashes` field
+    #  @return None
     def __init__(
         self, entry, call_text, keyword, value, return_span, returned_builtin_dict, source_hashes
     ):
@@ -716,22 +727,22 @@ class ObservedNormalReturn(_FrozenRecord):
 
 ## Original call and optional trusted, finite facts for that call only.
 #
-## known_values supplies primitive constants under source parameter names or
-## receiver attribute paths, e.g. (("self.closed", False),). These are caller
-## evidence, not expressions to execute. None is distinct from an unknown value.
-## bound_receiver overrides the indexed method convention for unbound calls.
-## known_targets confirms implementations at exact library call locations;
-## copying a nominal PCResolve candidate is not an independent confirmation.
-## known_conditions supplies independently established predicate outcomes at
-## exact source spans. observed_keyword_checks supplies an explicit original
-## call trace checkpoint; these runtime facts never enter scan/producer caches.
-## observed_normal_returns confirms original-call completion for a matching
-## conditional source retention proof; completion alone never implies handling.
-## callsite optionally identifies the exact original source call. Matching
-## PCResolve caller facts may recover bounded literals under explicit source
-## assumptions; missing/mismatched source keeps syntax-only assessment.
-## execution_directory supplies the process working directory for relative
-## caller-side file paths
+#  known_values supplies primitive constants under source parameter names or
+#  receiver attribute paths, e.g. (("self.closed", False),). These are caller
+#  evidence, not expressions to execute. None is distinct from an unknown value.
+#  bound_receiver overrides the indexed method convention for unbound calls.
+#  known_targets confirms implementations at exact library call locations;
+#  copying a nominal PCResolve candidate is not an independent confirmation.
+#  known_conditions supplies independently established predicate outcomes at
+#  exact source spans. observed_keyword_checks supplies an explicit original
+#  call trace checkpoint; these runtime facts never enter scan/producer caches.
+#  observed_normal_returns confirms original-call completion for a matching
+#  conditional source retention proof; completion alone never implies handling.
+#  callsite optionally identifies the exact original source call. Matching
+#  PCResolve caller facts may recover bounded literals under explicit source
+#  assumptions; missing/mismatched source keeps syntax-only assessment.
+#  execution_directory supplies the process working directory for relative
+#  caller-side file paths
 #
 ## 原调用及仅适用于该调用的可选可信有限事实。known_values
 ## 按源码参数名或接收者属性路径提供原始常量，作为调用方证据而不执行；None
@@ -804,6 +815,7 @@ class CallContext(_FrozenRecord):
     #  @param observed_capture_rejections Value stored in the `observed_capture_rejections` field
     #  @param observed_fixed_bindings Value stored in the `observed_fixed_bindings` field
     #  @param execution_directory Value stored in the `execution_directory` field
+    #  @return None
     def __init__(
         self,
         expression,
@@ -838,6 +850,7 @@ class CallContext(_FrozenRecord):
     ## Validate and normalize the immutable call-context fields
     ## 校验并规范化不可变调用上下文字段
     #
+    #  @return None
     #  @exception ValueError If supplied facts, observations or execution directory are invalid
     def __post_init__(self):
         if self.execution_directory is not None:
@@ -931,6 +944,7 @@ class AnalysisBoundary(_FrozenRecord):
     #  @param root_function Value stored in the `root_function` field
     #  @param parameter_name Value stored in the `parameter_name` field
     #  @param parameter_kind Value stored in the `parameter_kind` field
+    #  @return None
     def __init__(
         self,
         code,
@@ -967,6 +981,7 @@ class ParameterEvidence(_FrozenRecord):
     #  @param detail Value stored in the `detail` field
     #  @param callsite Value stored in the `callsite` field
     #  @param target Value stored in the `target` field
+    #  @return None
     def __init__(self, function, reason, detail, callsite=None, target=None):
         object.__setattr__(self, "function", function)
         object.__setattr__(self, "reason", reason)
@@ -1018,6 +1033,7 @@ class ParameterAssessment(_FrozenRecord):
     #  @param boundaries Value stored in the `boundaries` field
     #  @param resolved_api Value stored in the `resolved_api` field
     #  @param callsite Value stored in the `callsite` field
+    #  @return None
     def __init__(
         self,
         target_api,
@@ -1054,6 +1070,7 @@ class VariadicFunction(_FrozenRecord):
     #  @param function Value stored in the `function` field
     #  @param parameters Value stored in the `parameters` field
     #  @param implementation Value stored in the `implementation` field
+    #  @return None
     def __init__(self, function, parameters, implementation=None):
         object.__setattr__(self, "function", function)
         object.__setattr__(self, "parameters", parameters)
@@ -1094,6 +1111,7 @@ class ForwardingStep(_FrozenRecord):
     #  @param target Value stored in the `target` field
     #  @param target_status Value stored in the `target_status` field
     #  @param conditions Value stored in the `conditions` field
+    #  @return None
     def __init__(
         self,
         function,
@@ -1164,6 +1182,7 @@ class ForwardingFinding(_FrozenRecord):
     #  @param target_candidates Value stored in the `target_candidates` field
     #  @param receiver_type_evidence Value stored in the `receiver_type_evidence` field
     #  @param conditions Value stored in the `conditions` field
+    #  @return None
     def __init__(
         self,
         function,
@@ -1237,6 +1256,7 @@ class VariadicCoverage(_FrozenRecord):
     #  @param finding_count Value stored in the `finding_count` field
     #  @param boundary_codes Value stored in the `boundary_codes` field
     #  @param implementation Value stored in the `implementation` field
+    #  @return None
     def __init__(
         self,
         function,
@@ -1299,6 +1319,7 @@ class ScanReport(_FrozenRecord):
     #  @param target_api Value stored in the `target_api` field
     #  @param resolved_api Value stored in the `resolved_api` field
     #  @param coverage Value stored in the `coverage` field
+    #  @return None
     def __init__(
         self,
         source,
