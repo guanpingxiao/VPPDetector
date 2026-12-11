@@ -148,7 +148,37 @@ def bind(
     try:
         binding = signature.bind(*positional, **keywords)
     except TypeError as exc:
-        if change and change.kind is ChangeKind.RENAME:
+        binding = None
+        # Preserve the selected keyword while treating unrelated duplicate bindings as unknown.
+        # 保留选中的关键字，将其他参数的重复绑定视为未知值。
+        if (change is not None and caller is None and node is None
+                and not function.node.decorator_list and function.signature.kwarg
+                and change.old_name in keywords and _tracked(keywords[change.old_name])):
+            adjusted_positional = list(positional)
+            adjusted_keywords = dict(keywords)
+            conflicts = []
+            for position, name in enumerate(slots[:len(positional)]):
+                parameter = signature.parameters[name]
+                if (name in adjusted_keywords
+                        and parameter.kind is inspect.Parameter.POSITIONAL_OR_KEYWORD
+                        and not _tracked(positional[position])
+                        and not _tracked(adjusted_keywords[name])):
+                    adjusted_positional[position] = _Value()
+                    del adjusted_keywords[name]
+                    conflicts.append(name)
+            if conflicts:
+                try:
+                    binding = signature.bind(*adjusted_positional, **adjusted_keywords)
+                except TypeError:
+                    pass
+                else:
+                    proof.note(
+                        function,
+                        "entry_conflicting_arguments_unknown",
+                        "Entry argument values are unknown due to duplicate binding: "
+                        + ", ".join(conflicts) + ".",
+                    )
+        if binding is None and change and change.kind is ChangeKind.RENAME:
             try:
                 partial = signature.bind_partial(*positional, **keywords)
             except TypeError:
@@ -172,22 +202,23 @@ def bind(
 
         # An entry binding failure prevents the call from entering and does not prove rejection.
         # 入口绑定失败只说明调用无法进入，不能据此认定所选参数被拒绝
-        if (
-            change is not None
-            and caller is None
-            and node is None
-            and not function.node.decorator_list
-        ):
-            proof.note(
-                function,
-                "entry_binding_failed",
-                "The original call cannot enter this source implementation: "
-                + str(exc)
-                + ". This does not reject the selected argument "
-                "or authorize its deletion.",
-            )
-            raise _Stop(ParameterState.NOT_ENTERED, "entry_binding_failed")
-        proof.unknown(owner, "call_binding_unproven", str(exc), node)
+        if binding is None:
+            if (
+                change is not None
+                and caller is None
+                and node is None
+                and not function.node.decorator_list
+            ):
+                proof.note(
+                    function,
+                    "entry_binding_failed",
+                    "The original call cannot enter this source implementation: "
+                    + str(exc)
+                    + ". This does not reject the selected argument "
+                    "or authorize its deletion.",
+                )
+                raise _Stop(ParameterState.NOT_ENTERED, "entry_binding_failed")
+            proof.unknown(owner, "call_binding_unproven", str(exc), node)
 
     # After binding succeeds, apply defaults before constructing the variadic containers.
     # 调用绑定成功后填入默认值，再构造可变参数容器。

@@ -297,7 +297,10 @@ Assessment can run directly, without a structural scan first.
 `ParameterAssessment` retains `target_api`, `resolved_api`, `change`, the
 normalized original `call_text` and an optional `callsite`. Its `state` is a
 `ParameterState` enum with serialized values `handled`, `rejected`, `ignored`
-and `unknown`, plus `not_entered` for an unrelated, proved entry binding failure.
+and `unknown`, plus `not_entered` for an unrelated, proved entry binding failure
+that prevents assessment. For a selected keyword captured by `**kwargs`, an
+unrelated duplicate entry binding can instead be treated as an unknown value
+while assessment continues.
 `reason` explains the outcome; `evidence` records supporting
 bindings, uses and paths, and `boundaries` records analysis limits.
 

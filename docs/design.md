@@ -84,8 +84,10 @@ carriers for deciding a concrete argument's acceptance.
 Supported literal/default-value guards, named-key operations, forwarding and
 downstream binding produce call-specific evidence. The result identifies
 whether the selected argument is `handled`, `rejected`, `ignored`, or `unknown`
-when evidence is insufficient. `not_entered` records a proved unrelated entry
-binding failure that prevented the original call from entering the implementation.
+when evidence is insufficient. For a selected keyword captured by `**kwargs`,
+unrelated duplicate entry bindings can be represented as unknown values so
+assessment can continue. `not_entered` records a proved unrelated entry
+binding failure when assessment cannot proceed.
 The [API reference](api.md#parameter-level-assessment) documents the inputs
 and output models.
 
