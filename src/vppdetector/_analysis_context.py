@@ -261,7 +261,7 @@ class AnalysisContext(MutableRecord):
 #  @param import_roots Module roots used to resolve source imports
 #  @param context Reusable analysis context for the selected source snapshot
 #  @return Source index and matching context; the context is None if no files were found
-#  @exception ValueError If a supplied context uses different source or import roots
+#  @exception ValueError If a supplied context uses different roots or target Python version
 def prepare_context(
     package_root,
     import_roots,
@@ -277,14 +277,16 @@ def prepare_context(
             import_roots=tuple(Path(path) for path in (import_roots or ())),
         )
 
-    # A reusable context is valid only for the same source and import scope.
-    # 复用的分析上下文必须与当前源码及导入范围一致。
+    # A reusable context must match the source roots, import scope, and target Python version.
+    # 复用的分析上下文必须与当前源码根目录、导入范围及目标 Python 版本一致。
     if context is not None:
-        expected = SourceContext(source.package_root.resolve(), normalized_import_roots(source))
+        expected = SourceContext(source.package_root.resolve(), normalized_import_roots(source),
+                                 target_python_version=source.target_python_version)
         actual = context.index.source
         if (
             actual.package_root.resolve() != expected.package_root
             or normalized_import_roots(actual) != expected.import_roots
+            or actual.target_python_version != expected.target_python_version
         ):
             raise ValueError("Analysis context must use the requested source root and import roots")
         context.adapter.validate_source()

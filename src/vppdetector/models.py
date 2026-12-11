@@ -116,7 +116,7 @@ class ParameterChange(_FrozenRecord):
 #
 ## 分析可使用的源文件和模块根目录。
 class SourceContext(_FrozenRecord):
-    _record_fields = ("package_root", "import_roots", "dependency_modules")
+    _record_fields = ("package_root", "import_roots", "dependency_modules", "target_python_version")
     __match_args__ = ("package_root", "import_roots", "dependency_modules")
 
     ## Initialize a SourceContext instance with its declared state.
@@ -125,8 +125,11 @@ class SourceContext(_FrozenRecord):
     #  @param package_root Value stored in the `package_root` field
     #  @param import_roots Value stored in the `import_roots` field
     #  @param dependency_modules Value stored in the `dependency_modules` field
+    #  @param target_python_version Nonnegative (major, minor, micro) tuple, or None if unknown
+    #  @exception ValueError If target_python_version is neither None nor a valid version tuple
     def __init__(
-        self, package_root, import_roots=_FACTORY_DEFAULT, dependency_modules=_FACTORY_DEFAULT
+        self, package_root, import_roots=_FACTORY_DEFAULT, dependency_modules=_FACTORY_DEFAULT,
+        target_python_version=None,
     ):
         object.__setattr__(self, "package_root", package_root)
         if import_roots is _FACTORY_DEFAULT:
@@ -135,6 +138,12 @@ class SourceContext(_FrozenRecord):
         if dependency_modules is _FACTORY_DEFAULT:
             dependency_modules = tuple()
         object.__setattr__(self, "dependency_modules", dependency_modules)
+        if (target_python_version is not None
+                and (not isinstance(target_python_version, tuple)
+                     or len(target_python_version) != 3
+                     or any(type(part) is not int or part < 0 for part in target_python_version))):
+            raise ValueError("Target Python version must be a three-integer tuple")
+        object.__setattr__(self, "target_python_version", target_python_version)
 
 
 ## Source-level identity of one function or method.

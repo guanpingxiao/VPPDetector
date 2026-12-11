@@ -175,6 +175,8 @@ class PCResolveAdapter:
         options = {}
         if "support_source_protocols" in inspect.signature(FlowAnalyzer).parameters:
             options["support_source_protocols"] = True
+        if "target_python_version" in inspect.signature(FlowAnalyzer).parameters:
+            options["target_python_version"] = index.source.target_python_version
 
         # Older PCResolve releases do not expose SourceStore; keep their existing path.
         # 旧版PCResolve没有SourceStore接口时，继续使用原有分析路径。

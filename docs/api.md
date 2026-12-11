@@ -139,6 +139,14 @@ to include while discovering source dependencies; it defaults to an empty
 tuple. The corresponding files must still be resolvable through the configured
 import roots, and normal source and analysis limits continue to apply.
 
+`SourceContext.target_python_version` optionally specifies the analyzed
+environment's Python version as a `(major, minor, micro)` tuple of nonnegative
+integers, for example `SourceContext(Path("example_lib"),
+target_python_version=(3, 8, 18))`. It defaults to `None` when the version is
+unknown; invalid values raise `ValueError`. VPPDetector passes this value to
+PCResolve when its `FlowAnalyzer` supports the parameter. Older PCResolve
+versions retain their existing behavior and do not use the target version.
+
 In the quick-start example, the module is `example.api`, the function's
 `qualname` is `wrapper`, and its file is `example_lib/example/api.py`.
 For methods, use a qualified name such as `Client.fetch`.
@@ -204,10 +212,11 @@ never populate scan caches. See [supplied call facts](analysis-limits.md#supplie
 for the guarantees and limits. An assessment requiring these facts must be
 reported separately from unaided static results.
 
-A context must use the requested source root and import roots. Reuse it only
-for definitions and dependencies already in its fixed file set and while the
-source snapshot is unchanged. An entry outside that set needs a new context
-or a full-source context. Whole-package scanning requires a full-source context.
+A context must use the requested source root, import roots, and target Python
+version. A mismatch raises `ValueError`. Reuse it only for definitions and
+dependencies already in its fixed file set and while the source snapshot is
+unchanged. An entry outside that set needs a new context or a full-source
+context. Whole-package scanning requires a full-source context.
 
 Reusing a context checks the selected files' content hashes before consulting
 cached results. An edited or deleted selected file raises `ValueError`; a

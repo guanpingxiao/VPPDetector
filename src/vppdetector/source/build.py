@@ -1077,6 +1077,7 @@ def build_source_index(
         package_root=root,
         import_roots=import_roots,
         dependency_modules=tuple(sorted(dependency_modules)),
+        target_python_version=source.target_python_version,
     )
     return _assemble_source_index(
         normalized_source,
