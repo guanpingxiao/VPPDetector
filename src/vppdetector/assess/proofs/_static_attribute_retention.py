@@ -83,7 +83,25 @@ def _later_mutation_is_possible(
         method = _method_node(target.file_path, target, source_queries)
         if method is None:
             return True
-        for node in ast.walk(method):
+        pending = [method]
+        while pending:
+            node = pending.pop()
+            if (
+                isinstance(node, ast.Assign)
+                and isinstance(node.value, ast.Lambda)
+                and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Attribute)
+                and isinstance(node.targets[0].value, ast.Name)
+                and node.targets[0].value.id == receiver
+            ):
+                # PCResolve rules out calls or escapes of the stored callback during construction.
+                # Check the assignment target and eagerly evaluated defaults, but defer the body.
+                # PCResolve 已排除构造期间调用或传出该回调的情况。
+                # 仍检查赋值目标和立即求值的默认参数，跳过延迟执行的函数体。
+                pending.extend((node.targets[0], node.value.args))
+            else:
+                pending.extend(ast.iter_child_nodes(node))
+
             if (
                 target.qualname.endswith(".__init__")
                 and getattr(node, "lineno", store_line + 1) <= store_line

@@ -194,6 +194,58 @@ class SourceQueries:
                     # 此处直接构造实例不视为类对象逃逸。
                     continue
                 if (
+                    isinstance(parent.func, ast.Name)
+                    and parent.func.id == "super"
+                    and len(parent.args) == 2
+                    and parent.args[0] is node
+                    and isinstance(parent.args[1], ast.Name)
+                    and not parent.keywords
+                ):
+                    # Limit the exception to a direct super(Owner, receiver).__init__(...) call.
+                    # 仅识别直接调用父类初始化方法的写法，避免放行被传出或保存的代理。
+                    attr = parents.get(parent)
+                    call = parents.get(attr)
+                    statement = parents.get(call)
+                    method = parents.get(statement)
+                    owner = parents.get(method)
+                    if not (
+                        isinstance(attr, ast.Attribute)
+                        and attr.attr == "__init__"
+                        and isinstance(call, ast.Call)
+                        and call.func is attr
+                        and isinstance(statement, ast.Expr)
+                        and isinstance(method, ast.FunctionDef)
+                        and method.name == "__init__"
+                        and not method.decorator_list
+                        and isinstance(owner, ast.ClassDef)
+                        and owner.name == name
+                        and owner.lineno == identity.lineno
+                        and parents.get(owner) is structure.tree
+                    ):
+                        return True
+                    positional = method.args.posonlyargs + method.args.args
+                    receiver = parent.args[1].id
+                    if not positional or positional[0].arg != receiver:
+                        return True
+
+                    from pcresolve.scope_facts import statement_scope_facts
+
+                    # Exclude the class's own definition and the initial receiver binding.
+                    # 排除类自身定义和接收者形参，检查其余绑定是否遮蔽或改写这些名称。
+                    module = statement_scope_facts(s for s in structure.tree.body if s is not owner)
+                    local = statement_scope_facts(method.body)
+                    parameters = {
+                        arg.arg for arg in ast.walk(method.args) if isinstance(arg, ast.arg)
+                    }
+                    rebound = local.bound | local.globals | local.nonlocals
+                    if (
+                        {"super", name, "*"} & (module.bound | module.globals)
+                        or {"super", name} & parameters
+                        or {"super", name, receiver} & rebound
+                    ):
+                        return True
+                    continue
+                if (
                     node in parent.args
                     and len(parent.args) >= 2
                     and parent.args[1] is node
